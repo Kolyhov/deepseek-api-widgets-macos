@@ -32,11 +32,19 @@ cp Support/App-Info.plist "$APP/Contents/Info.plist"
 cp Support/Appex-Info.plist "$APPEX/Contents/Info.plist"
 
 echo "== Generating icon =="
-swiftc -sdk "$SDK" -target "$TARGET" tools/make_icon.swift -o build/make_icon -framework AppKit
 ICONSET=build/AppIcon.iconset
 rm -rf "$ICONSET"
 mkdir -p "$ICONSET"
-build/make_icon "$ICONSET"
+if [ -f icon.jpg ] || [ -f icon.png ]; then
+  # User-provided icon: mask it into a macOS-style rounded square.
+  ICON_SRC=icon.jpg
+  [ -f icon.png ] && ICON_SRC=icon.png
+  swiftc -sdk "$SDK" -target "$TARGET" tools/mask_icon.swift -o build/mask_icon -framework AppKit
+  build/mask_icon "$ICON_SRC" "$ICONSET"
+else
+  swiftc -sdk "$SDK" -target "$TARGET" tools/make_icon.swift -o build/make_icon -framework AppKit
+  build/make_icon "$ICONSET"
+fi
 sips -z 16 16   "$ICONSET/icon_1024.png" --out "$ICONSET/icon_16x16.png"      >/dev/null
 sips -z 32 32   "$ICONSET/icon_1024.png" --out "$ICONSET/icon_16x16@2x.png"   >/dev/null
 sips -z 32 32   "$ICONSET/icon_1024.png" --out "$ICONSET/icon_32x32.png"      >/dev/null
