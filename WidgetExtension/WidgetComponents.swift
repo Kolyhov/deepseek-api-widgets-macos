@@ -421,6 +421,9 @@ struct WidgetRoot: View {
             }
         }
         .widgetURL(URL(string: "deepseekstats://open"))
+        .containerBackground(for: .widget) {
+            Rectangle().fill(.regularMaterial)
+        }
     }
 
     @ViewBuilder
