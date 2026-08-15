@@ -1,61 +1,59 @@
-# DeepSeek Stats — macOS-виджеты для DeepSeek API
+<p align="center">
+  <img src="assets/images/intro.jpg" alt="DeepSeek Stats — macOS widgets for the DeepSeek API" width="100%">
+</p>
 
-Набор из **13 виджетов** (WidgetKit) для macOS, которые показывают баланс аккаунта
-DeepSeek, расход токенов и денег по дням/неделям/месяцам и по моделям —
-те же данные, что на странице https://platform.deepseek.com/usage.
+# DeepSeek Stats — macOS Widgets for the DeepSeek API
 
-- 🎨 Минималистичный дизайн в стиле панели DeepSeek (фирменный синий `#4D6BFE`,
-  полупрозрачные карточки, скруглённая типографика чисел)
-- 🌗 Автоматически подстраивается под светлую и тёмную тему macOS
-- 🌍 Языки: **English, 简体中文, Русский, Українська** — язык системы определяется
-  автоматически; если он другой — используется английский
-- 🔄 Обновление: хост-приложение обновляет данные по таймеру (5–60 мин),
-  виджеты дополнительно обновляются сами каждые ~15 минут
-- 🖥 Виджеты размещаются на рабочем столе (macOS 26) и в Центре уведомлений
+A set of **13 WidgetKit widgets** for macOS that show your DeepSeek account balance, token usage and cost by day, week, month and model — the same data you see on <https://platform.deepseek.com/usage>.
 
-## ⚠️ Важно: почему виджеты не появлялись
+- Minimalist design in the DeepSeek panel style (brand blue `#4D6BFE`, translucent cards, rounded number typography)
+- Automatically adapts to light and dark macOS themes
+- Localized UI: **English, 简体中文, Русский, Українська** — the system language is detected automatically, English is the fallback
+- Auto-refresh: the host app refreshes data on a timer (5–60 min), and the widgets also refresh themselves every ~15 minutes
+- Place widgets on the desktop (macOS 26) and in Notification Center
 
-macOS 26 **отказывается запускать виджет-расширения, подписанные ad-hoc**
-(без Apple-сертификата). Системный демон `chronod` запускает расширение,
-но `amfid` отклоняет его на старте:
+<p align="center">
+  <img src="assets/images/screen_01.png" alt="Balance and daily usage widgets" width="31%">
+  <img src="assets/images/screen_02.png" alt="Weekly and model breakdown widgets" width="31%">
+</p>
 
-> `AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed
-> by an unknown certificate chain"`
+<p align="center">
+  <img src="assets/images/screen_03.png" alt="Dashboard widget" width="70%">
+</p>
 
-Ни ad-hoc подпись, ни самоподписанный сертификат не подходят — требуется
-**сертификат, выпущенный Apple** («Apple Development»). Бесплатный Apple ID даёт
-такой сертификат через Xcode (автоматическое подписывание). Поэтому:
+## Requirements
 
-- **приложение** (меню-бар, настройки, данные) работает и без Xcode;
-- **виджеты** появятся только после сборки в Xcode с вашим Apple ID.
+- macOS 15.0 or later (desktop widgets require macOS 26)
+- [Xcode](https://developer.apple.com/xcode/) — only needed for the build with working widgets (see below)
 
-## Установка с виджетами (рекомендуется)
+## Installation
 
-1. Установите **Xcode** из App Store (бесплатно) и запустите его один раз,
-   чтобы он доустановил компоненты.
-2. Откройте проект: `open DeepSeekStats.xcodeproj`.
-3. В Xcode выберите схему **DeepSeekStats** (вверху слева) и цель запуска
-   «My Mac».
-4. Откройте **Signing & Capabilities** для обоих таргетов —
-   `DeepSeekStats` и `WidgetExtension`:
-   - включите «Automatically manage signing»;
-   - в поле **Team** выберите свой Apple ID (добавьте его в
-     Xcode → Settings → Accounts, если ещё не добавлен).
-   Xcode сам выпустит сертификат «Apple Development» и профиль.
-5. Нажмите **⌘R** — приложение соберётся, запустится и зарегистрирует виджеты.
-6. Настройте доступ (токен, см. ниже) и добавьте виджеты:
-   - **Рабочий стол (macOS 26):** правый клик по рабочему столу →
-     «Настроить виджеты» → найдите **DeepSeek Stats**;
-   - **Центр уведомлений:** клик по часам в правом верхнем углу →
-     «Настроить виджеты» → DeepSeek Stats.
-   - Клик по виджету открывает приложение.
+### With widgets (recommended)
 
-Приложение, собранное в Xcode, можно перетащить из папки «Products» в Xcode
-в `/Applications` — тогда оно будет жить там постоянно.
+macOS 26 refuses to run widget extensions signed ad-hoc (without an Apple certificate): the system daemon `chronod` launches the extension, but `amfid` rejects it at startup with
 
-## Сборка без Xcode (только приложение, без виджетов)
+> `AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain"`
 
-Если Xcode не нужен, приложение собирается через `swiftc`:
+Neither ad-hoc signing nor a self-signed certificate works — an **Apple-issued certificate** ("Apple Development") is required. A free Apple ID provides one through Xcode's automatic signing. That is why the app alone builds and runs without Xcode, but the widgets appear only after a build in Xcode with your Apple ID.
+
+1. Install **Xcode** from the App Store (free) and launch it once so it installs its components.
+2. Open the project: `open DeepSeekStats.xcodeproj`.
+3. In Xcode, select the **DeepSeekStats** scheme (top left) and the "My Mac" run destination.
+4. Open **Signing & Capabilities** for both targets — `DeepSeekStats` and `WidgetExtension`:
+   - enable "Automatically manage signing";
+   - in **Team**, select your Apple ID (add it in Xcode → Settings → Accounts if it is not there yet).
+   Xcode will issue an "Apple Development" certificate and provisioning profile.
+5. Press **⌘R** — the app builds, launches and registers the widgets.
+6. Configure access (token, see below) and add the widgets:
+   - **Desktop (macOS 26):** right-click the desktop → "Edit Widgets" → find **DeepSeek Stats**;
+   - **Notification Center:** click the clock in the top-right corner → "Edit Widgets" → DeepSeek Stats.
+   - Clicking a widget opens the app.
+
+A build made in Xcode can be dragged from the "Products" folder in Xcode into `/Applications` to keep it there permanently.
+
+### App only, without Xcode
+
+If you do not need Xcode, the app can be built with `swiftc`:
 
 ```bash
 ./build.sh
@@ -63,80 +61,67 @@ cp -R build/DeepSeekStats.app /Applications/
 open /Applications/DeepSeekStats.app
 ```
 
-Меню-бар, настройки, загрузка данных и превью виджетов работают; в галерее
-виджетов приложение появляться не будет из-за ограничения подписи выше.
+The menu bar, settings, data loading and widget previews all work; the app will not appear in the widget gallery because of the signing limitation described above.
 
-## Настройка доступа
+## Configuration
 
-1. **Токен платформы (обязательно)** — даёт баланс и всю статистику использования:
-   1. Откройте https://platform.deepseek.com и войдите
-   2. Нажмите `⌥⌘I` (инструменты разработчика)
-   3. Вкладка **Application → Local Storage → https://platform.deepseek.com**
-   4. Найдите ключ `userToken`, внутри JSON скопируйте значение поля `value`
-   5. Вставьте его в поле «Токен платформы (userToken)» в приложении и нажмите «Сохранить»
-2. **API-ключ (необязательно)** — используется только для баланса через
-   официальный эндпоинт `GET https://api.deepseek.com/user/balance`.
+1. **Platform token (required)** — provides balance and all usage statistics:
+   1. Open <https://platform.deepseek.com> and sign in
+   2. Press `⌥⌘I` (developer tools)
+   3. Tab **Application → Local Storage → https://platform.deepseek.com**
+   4. Find the `userToken` key, copy the `value` field from the JSON
+   5. Paste it into the "Platform token (userToken)" field in the app and press "Save"
+2. **API key (optional)** — used only for the balance via the official endpoint `GET https://api.deepseek.com/user/balance`.
 
-Нажмите «Проверить» — при успехе появится статус «Подключено»,
-а в разделе «Превью виджетов» отобразятся реальные данные.
-Пока нет токена (или включён демо-режим), виджеты показывают пример данных.
+Press "Verify" — on success the status becomes "Connected" and the "Widget previews" section shows real data. While no token is set (or demo mode is on), widgets show sample data.
 
-## Виджеты
+## Widgets
 
-| Размер | Название | Что показывает |
+| Size | Name | What it shows |
 |---|---|---|
-| Small 158×158 | **Баланс** | Баланс счёта, бонусный баланс, время обновления |
-| Small | **Сегодня** | Токены за сегодня, дельта к вчера, топ-модель дня |
-| Small | **Неделя** | Токены за 7 дней, стоимость, спарклайн, дельта к прошлой неделе |
-| Small | **Лидер дня** | Кольцо доли топ-модели, вторая модель |
-| Small | **Расходы** | Стоимость сегодня и за неделю, баланс |
-| Medium 340×158 | **Сегодня по моделям** | Токены по моделям с барами пропорций |
-| Medium | **Неделя · дни** | Столбцы по дням недели (сегодня выделен), среднее в день, вчера |
-| Medium | **Баланс и сегодня** | Два квадрата: баланс + сегодняшние токены/стоимость |
-| Medium | **Неделя · стоимость** | Стоимость по дням, легенда топ-3 моделей |
-| Large 340×354 | **Неделя по моделям** | По каждой модели: спарклайн за неделю, токены, стоимость, итог |
-| Large | **30 дней** | График за 30 дней, среднее в день, топ-модель |
-| Large | **Обзор** | Баланс + сегодня + неделя, недельный график, топ-3 модели |
-| Extra Large 340×730 | **Дашборд** | Всё сразу: 4 карточки, неделя, сегодня по моделям, 30 дней, таблица моделей |
+| Small 158×158 | **Balance** | Account balance, bonus balance, last update time |
+| Small | **Today** | Tokens today, delta vs. yesterday, top model of the day |
+| Small | **Week** | Tokens for 7 days, cost, sparkline, delta vs. last week |
+| Small | **Day leader** | Ring with the top model's share, second model |
+| Small | **Spending** | Cost today and this week, balance |
+| Medium 340×158 | **Today by models** | Tokens per model with proportion bars |
+| Medium | **Week · days** | Columns per day of the week (today highlighted), daily average, yesterday |
+| Medium | **Balance & today** | Two tiles: balance + today's tokens/cost |
+| Medium | **Week · cost** | Cost per day, top-3 model legend |
+| Large 340×354 | **Week by models** | Per model: week sparkline, tokens, cost, total |
+| Large | **30 days** | 30-day chart, daily average, top model |
+| Large | **Overview** | Balance + today + week, weekly chart, top-3 models |
+| Extra Large 340×730 | **Dashboard** | Everything at once: 4 cards, week, today by models, 30 days, model table |
 
-## Как это устроено
+## How it works
 
-- **Данные.** Виджеты получают статистику через внутренний API панели
-  `platform.deepseek.com/api/v0` (эндпоинты `users/get_user_summary`,
-  `usage/amount`, `usage/cost` — разбивка по дням и моделям, включая
-  prompt/completion и кэш-токены) с Bearer-токеном `userToken`.
-  Баланс дополнительно можно получать через официальный API по ключу.
-- **«Сегодня»** считается по часовому поясу **Asia/Shanghai** — так же, как на
-  сайте DeepSeek (граница суток совпадает с панелью).
-- **Хранение.** Состояние (snapshot + токен) лежит в файле
-  `~/Library/Application Support/deepseek-stats/state.json`.
-  Это личный инструмент: токен хранится открытым текстом.
-- **Подпись.** Расширение виджета обязано быть в песочнице и подписано
-  сертификатом Apple (см. «Важно» выше). Приложение в ad-hoc сборке работает
-  без песочницы; обмен данными идёт файлом, а не через App Group.
-- **Диагностика.** `DeepSeekStats --render-preview` отрендерит все 13 виджетов
-  в светлой и тёмной темах в `/tmp/deepseek-widget-previews/`.
+- **Data.** Widgets get statistics through the internal panel API `platform.deepseek.com/api/v0` (endpoints `users/get_user_summary`, `usage/amount`, `usage/cost` — breakdowns by day and model, including prompt/completion and cache tokens) using the `userToken` as a Bearer token. The balance can additionally be fetched through the official API with the API key.
+- **"Today"** is computed in the **Asia/Shanghai** time zone — the same way the DeepSeek site does it, so the day boundary matches the panel.
+- **Storage.** State (snapshot + token) lives in `~/Library/Application Support/deepseek-stats/state.json`. This is a personal tool: the token is stored in plain text.
+- **Signing.** The widget extension must be sandboxed and signed with an Apple certificate (see "Installation"). The app works without a sandbox in ad-hoc builds; data is exchanged via a file rather than an App Group.
+- **Diagnostics.** `DeepSeekStats --render-preview` renders all 13 widgets in light and dark themes to `/tmp/deepseek-widget-previews/`.
 
-## Устранение проблем
+## Troubleshooting
 
-| Проблема | Решение |
+| Problem | Solution |
 |---|---|
-| Статус «Токен недействителен или истёк» | Токен протух — повторите шаги из «Настройки доступа» |
-| Виджет показывает «Откройте приложение, чтобы настроить» | Запустите приложение, введите токен, нажмите «Сохранить» |
-| Виджет не появляется в галерее | Соберите через Xcode с вашим Apple ID (см. «Установка с виджетами») и запустите приложение один раз |
-| Приложение не пересобралось в Xcode из-за подписи | В Signing & Capabilities выберите Team для обоих таргетов |
-| Данные не обновляются | Нажмите «Обновить сейчас»; проверьте интервал обновления |
-| Хочется посмотреть все виджеты | Раздел «Превью виджетов» в приложении, либо демо-режим |
+| Status "Token is invalid or expired" | The token has expired — repeat the steps in "Configuration" |
+| Widget shows "Open the app to set up" | Launch the app, enter the token, press "Save" |
+| Widget does not appear in the gallery | Build in Xcode with your Apple ID (see "Installation") and launch the app once |
+| Build fails in Xcode because of signing | In Signing & Capabilities, select a Team for both targets |
+| Data is not refreshing | Press "Refresh now"; check the refresh interval |
+| Want to see all the widgets | "Widget previews" section in the app, or demo mode |
 
-## Структура проекта
+## Project structure
 
 ```
-DeepSeekStats.xcodeproj/ — проект для Xcode (генерируется из project.yml)
-project.yml              — описание проекта для XcodeGen
-Shared/                  — модели данных, клиент API, локализация, форматирование, хранилище
-WidgetExtension/         — 13 виджетов (конфигурации, провайдеры, вьюхи, дизайн-система)
-DeepSeekStats/           — хост-приложение (настройки, меню-бар, галерея, обновление)
-Support/                 — Info.plist, entitlements
-tools/                   — генератор иконки
-build.sh                 — сборка без Xcode (только приложение)
+DeepSeekStats.xcodeproj/  Xcode project (generated from project.yml)
+project.yml               XcodeGen project description
+assets/images/            README banner and screenshots
+Shared/                   Data models, API client, localization, formatting, storage
+WidgetExtension/          13 widgets (configurations, providers, views, design system)
+DeepSeekStats/            Host app (settings, menu bar, gallery, refresh)
+Support/                  Info.plist files, entitlements
+tools/                    Icon generator and masker
+build.sh                  Build without Xcode (app only)
 ```
