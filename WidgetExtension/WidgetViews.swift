@@ -127,7 +127,7 @@ struct TodayCostView: View {
 
 // MARK: - Medium widgets
 
-struct ModelLeaderView: View {
+struct ModelLeaderMediumView: View {
     let snap: Snapshot
 
     var body: some View {
@@ -202,6 +202,59 @@ struct ModelLeaderView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+
+struct ModelLeaderSmallView: View {
+    let snap: Snapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            WHeader(symbol: "trophy.fill", text: L10n.t(.leaderToday))
+            Spacer(minLength: 2)
+            let models = (snap.today?.models ?? []).sorted { $0.total > $1.total }.filter { $0.total > 0 }
+            if let top = models.first {
+                let share = Double(top.total) / Double(max(snap.today?.totalTokens ?? 1, 1))
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(ModelStyle.color(for: top.model))
+                        .frame(width: 6, height: 6)
+                    Text(ModelStyle.displayName(top.model))
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text("\(Int(share * 100))%")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Text(Fmt.tokens(top.total))
+                    .font(.system(size: 26, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            } else {
+                Text(L10n.t(.noData))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.tertiary)
+            }
+            Spacer(minLength: 2)
+            if models.count > 1 {
+                Text("2. \(ModelStyle.displayName(models[1].model)) · \(Fmt.tokens(models[1].total))")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            } else if !models.isEmpty {
+                Text(L10n.tf(.amongModels, models.count))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 

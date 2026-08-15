@@ -26,7 +26,9 @@ struct GalleryView: View {
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(.tertiary)
                     }
-                    WidgetRoot(kind: kind, snap: model.snapshot ?? SampleData.snapshot())
+                    WidgetRoot(kind: kind,
+                               snap: model.snapshot ?? SampleData.snapshot(),
+                               familyOverride: kind.families.first)
                         .frame(width: size.width, height: size.height)
                         .background(
                             RoundedRectangle(cornerRadius: 20, style: .continuous)

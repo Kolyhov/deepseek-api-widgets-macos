@@ -357,7 +357,9 @@ enum WidgetKind: String, CaseIterable {
         switch self {
         case .balance, .todayTokens, .weekTokens, .todayCost:
             return [.systemSmall]
-        case .modelLeader, .todayModels, .weekDays, .balanceToday, .weekCost:
+        case .modelLeader:
+            return [.systemSmall, .systemMedium]
+        case .todayModels, .weekDays, .balanceToday, .weekCost:
             return [.systemMedium]
         case .weekDetail, .month30, .overview:
             return [.systemLarge]
@@ -427,6 +429,12 @@ struct WidgetRoot: View {
     let kind: WidgetKind
     let snap: Snapshot?
 
+    /// Used by the in-app gallery to render a specific size;
+    /// in a real widget the system provides the family.
+    var familyOverride: WidgetFamily? = nil
+
+    @Environment(\.widgetFamily) private var widgetFamily
+
     var body: some View {
         Group {
             if let snap {
@@ -441,13 +449,20 @@ struct WidgetRoot: View {
         }
     }
 
+    private var effectiveFamily: WidgetFamily { familyOverride ?? widgetFamily }
+
     @ViewBuilder
     private func content(_ s: Snapshot) -> some View {
         switch kind {
         case .balance: BalanceView(snap: s)
         case .todayTokens: TodayTokensView(snap: s)
         case .weekTokens: WeekTokensView(snap: s)
-        case .modelLeader: ModelLeaderView(snap: s)
+        case .modelLeader:
+            if effectiveFamily == .systemMedium {
+                ModelLeaderMediumView(snap: s)
+            } else {
+                ModelLeaderSmallView(snap: s)
+            }
         case .todayCost: TodayCostView(snap: s)
         case .todayModels: TodayModelsView(snap: s)
         case .weekDays: WeekDaysView(snap: s)
