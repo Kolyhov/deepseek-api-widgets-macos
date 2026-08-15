@@ -44,10 +44,10 @@ struct GalleryView: View {
 
     private func sizeLabel(_ kind: WidgetKind) -> String {
         switch kind.families.first {
-        case .systemSmall: return "Small · 158×158"
-        case .systemMedium: return "Medium · 340×158"
-        case .systemLarge: return "Large · 340×354"
-        case .systemExtraLarge: return "Extra Large · 340×730"
+        case .systemSmall: return "Small · 164×164"
+        case .systemMedium: return "Medium · 344×164"
+        case .systemLarge: return "Large · 344×344"
+        case .systemExtraLarge: return "Extra Large · 704×344"
         default: return ""
         }
     }

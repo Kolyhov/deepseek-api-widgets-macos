@@ -12,11 +12,14 @@ import Foundation
 final class SnapshotStore {
     static let shared = SnapshotStore()
 
+    /// Bump to force a fresh fetch after the state format changes.
+    private static let currentSchema = 2
+
     struct Persisted: Codable {
+        var schemaVersion: Int = 0
         var snapshot: Snapshot?
         var token: String?
         var apiKey: String?
-        var isDemo: Bool = false
         var interval: Int = 15
         var lang: String?
         var launchedAt: Date?
@@ -44,17 +47,24 @@ final class SnapshotStore {
         didSet { persist() }
     }
 
+    /// True when the persisted state was written by an older version;
+    /// the next refresh is forced so stale (e.g. demo) snapshots get replaced.
+    private var needsForcedRefresh = false
+
     private(set) var lastError: String?
 
     init() {
         state = Self.load()
+        if state.schemaVersion != Self.currentSchema {
+            state.schemaVersion = Self.currentSchema
+            needsForcedRefresh = true
+        }
     }
 
     // ── persisted accessors ────────────────────────────────────
     var snapshot: Snapshot? { state.snapshot }
     var token: String? { state.token }
     var apiKey: String? { state.apiKey }
-    var isDemo: Bool { state.isDemo }
     var intervalMin: Int { state.interval > 0 ? state.interval : 15 }
     var lang: Lang? { state.lang.flatMap { Lang(rawValue: $0) } }
 
@@ -72,8 +82,6 @@ final class SnapshotStore {
             state.apiKey = nil
         }
     }
-
-    func setDemo(_ on: Bool) { state.isDemo = on }
 
     func setInterval(_ minutes: Int) { state.interval = minutes }
 
@@ -117,7 +125,13 @@ final class SnapshotStore {
         let hasKey = apiKey.map { !$0.isEmpty } ?? false
         guard hasToken || hasKey else { return }
 
-        if !force, let s = snapshot, Date().timeIntervalSince(s.fetchedAt) < 600 {
+        var doForce = force
+        if needsForcedRefresh {
+            needsForcedRefresh = false
+            doForce = true
+        }
+
+        if !doForce, let s = snapshot, Date().timeIntervalSince(s.fetchedAt) < 600 {
             return
         }
 

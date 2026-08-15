@@ -1,14 +1,13 @@
 import SwiftUI
 import WidgetKit
 
-// MARK: - App model: auth, refresh loop, demo mode
+// MARK: - App model: auth, refresh loop
 
 @MainActor
 final class AppModel: ObservableObject {
     @Published var token: String
     @Published var apiKey: String
     @Published var interval: Int
-    @Published var isDemo: Bool
     @Published var snapshot: Snapshot?
     @Published var statusOK: Bool?
     @Published var statusText: String?
@@ -21,7 +20,6 @@ final class AppModel: ObservableObject {
         token = store.token ?? ""
         apiKey = store.apiKey ?? ""
         interval = store.intervalMin
-        isDemo = store.isDemo
         snapshot = store.snapshot
         store.setLang(L10n.current)
         store.touch()
@@ -38,10 +36,6 @@ final class AppModel: ObservableObject {
 
     // ── refresh ─────────────────────────────────────────────────
     func refresh(force: Bool) async {
-        if isDemo {
-            sync()
-            return
-        }
         await store.refreshIfStale(force: force)
         sync()
         if let err = store.lastError {
@@ -64,21 +58,6 @@ final class AppModel: ObservableObject {
 
     func sync() {
         snapshot = store.snapshot
-    }
-
-    // ── demo ────────────────────────────────────────────────────
-    func setDemo(_ on: Bool) {
-        store.setDemo(on)
-        if on {
-            store.save(SampleData.snapshot())
-            statusOK = true
-            statusText = L10n.t(.statusOk)
-            errorDetail = nil
-        } else {
-            Task { await refresh(force: true) }
-        }
-        sync()
-        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // ── interval ────────────────────────────────────────────────

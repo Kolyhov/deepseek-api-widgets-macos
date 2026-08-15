@@ -22,7 +22,11 @@ struct Provider: TimelineProvider {
 
     func placeholder(in context: Context) -> SnapEntry {
         syncLang()
-        return SnapEntry(date: .now, snap: SampleData.snapshot())
+        // Show the real snapshot immediately when available; fall back to
+        // sample data only so the widget never looks broken before the
+        // first timeline arrives.
+        let s = SnapshotStore.shared.snapshot ?? SampleData.snapshot()
+        return SnapEntry(date: .now, snap: s)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SnapEntry) -> Void) {

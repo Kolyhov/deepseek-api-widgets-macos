@@ -46,13 +46,6 @@ struct MenuBarView: View {
             } label: {
                 Label(L10n.t(.settings), systemImage: "gearshape")
             }
-            Toggle(isOn: Binding(
-                get: { model.isDemo },
-                set: { model.setDemo($0) }
-            )) {
-                Label(L10n.t(.demo), systemImage: "sparkles")
-                    .font(.system(size: 12))
-            }
             Divider()
             Button {
                 NSApp.terminate(nil)

@@ -124,10 +124,12 @@ struct ModelBarRow: View {
     var model: String
     var tokens: Int
     var fraction: Double
-    var barWidth: CGFloat = 64
+    var barWidth: CGFloat = 48
     var showCost: Bool = false
     var cost: Double = 0
     var currency: String = "CNY"
+    var showShare: Bool = false
+    var share: Double = 0
 
     var body: some View {
         HStack(spacing: 7) {
@@ -150,11 +152,21 @@ struct ModelBarRow: View {
             Text(Fmt.tokens(tokens))
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if showShare {
+                Text("\(Int(share * 100))%")
+                    .font(.system(size: 9, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 26, alignment: .trailing)
+                    .lineLimit(1)
+            }
             if showCost {
                 Text(Fmt.money(cost, currency: currency))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.secondary)
-                    .frame(width: 52, alignment: .trailing)
+                    .frame(width: 50, alignment: .trailing)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
@@ -320,13 +332,16 @@ struct FooterTime: View {
 // MARK: - Sizes
 
 enum WidgetMetrics {
+    // macOS 26 actual widget sizes (from system placeholder cache):
+    // small 164×164, medium 344×164, large 344×344,
+    // extra large is LANDSCAPE 704×344.
     static func size(for family: WidgetFamily) -> CGSize {
         switch family {
-        case .systemSmall: return CGSize(width: 158, height: 158)
-        case .systemMedium: return CGSize(width: 340, height: 158)
-        case .systemLarge: return CGSize(width: 340, height: 354)
-        case .systemExtraLarge: return CGSize(width: 340, height: 730)
-        default: return CGSize(width: 158, height: 158)
+        case .systemSmall: return CGSize(width: 164, height: 164)
+        case .systemMedium: return CGSize(width: 344, height: 164)
+        case .systemLarge: return CGSize(width: 344, height: 344)
+        case .systemExtraLarge: return CGSize(width: 704, height: 344)
+        default: return CGSize(width: 164, height: 164)
         }
     }
 }
@@ -340,9 +355,9 @@ enum WidgetKind: String, CaseIterable {
 
     var families: [WidgetFamily] {
         switch self {
-        case .balance, .todayTokens, .weekTokens, .modelLeader, .todayCost:
+        case .balance, .todayTokens, .weekTokens, .todayCost:
             return [.systemSmall]
-        case .todayModels, .weekDays, .balanceToday, .weekCost:
+        case .modelLeader, .todayModels, .weekDays, .balanceToday, .weekCost:
             return [.systemMedium]
         case .weekDetail, .month30, .overview:
             return [.systemLarge]

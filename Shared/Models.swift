@@ -165,6 +165,14 @@ struct Snapshot: Codable, Equatable {
 
 struct WidgetKindInfo {
     static func displayName(_ raw: String) -> String {
+        // Combined entries like "deepseek-chat & deepseek-reasoner"
+        if raw.contains("&") {
+            return raw.split(separator: "&")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .map(displayName)
+                .joined(separator: " & ")
+        }
         switch raw {
         case "deepseek-chat": return "DeepSeek-V3"
         case "deepseek-reasoner": return "DeepSeek-R1"

@@ -12,7 +12,6 @@ struct SettingsView: View {
                 header
                 accessSection
                 refreshSection
-                dataSection
                 widgetsSection
                 gallerySection
             }
@@ -112,25 +111,6 @@ struct SettingsView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                 }
-            }
-            .card()
-        }
-    }
-
-    private var dataSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            sectionTitle(.sectionData)
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle(isOn: Binding(
-                    get: { model.isDemo },
-                    set: { model.setDemo($0) }
-                )) {
-                    Text(L10n.t(.demo))
-                        .font(.system(size: 12, weight: .medium))
-                }
-                Text(L10n.t(.demoHelp))
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
             }
             .card()
         }

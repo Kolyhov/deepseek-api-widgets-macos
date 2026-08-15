@@ -66,11 +66,13 @@ enum L10n {
              cost, tokens, leaderToday, last7, last30, weekByModels,
              todayByModels, weekDaysTitle, weekCostTitle, amongModels
         // Settings
-        case settings, sectionAccess, sectionRefresh, sectionData, sectionWidgets,
+        case settings, sectionAccess, sectionRefresh, sectionWidgets,
              sectionGallery, tokenField, tokenHelp, howToGetToken, apiKeyField,
              apiKeyHelp, save, saved, test, statusOk, statusNoAuth, statusAuthFail,
-             statusNetworkFail, refreshNow, interval, lastFetch, demo, demoHelp,
+             statusNetworkFail, refreshNow, interval, lastFetch,
              widgetsHelp, gallery, openUsage, quit, updatedAt
+        // Labels
+        case dsBalance, dsBalanceShort, todayCost
     }
 
     static let strings: [Key: [Lang: String]] = [
@@ -86,10 +88,10 @@ enum L10n {
             .en: "just now", .ru: "только что", .uk: "щойно", .zh: "刚刚"
         ],
         .configure: [
-            .en: "Open the app to set up",
-            .ru: "Откройте приложение, чтобы настроить",
-            .uk: "Відкрийте застосунок, щоб налаштувати",
-            .zh: "打开应用进行设置"
+            .en: "No data yet.\nOpen the app to set up",
+            .ru: "Данных пока нет.\nОткройте приложение, чтобы настроить",
+            .uk: "Даних поки немає.\nВідкрийте застосунок, щоб налаштувати",
+            .zh: "暂无数据。\n打开应用进行设置"
         ],
         .noData: [
             .en: "No data", .ru: "Нет данных", .uk: "Немає даних", .zh: "暂无数据"
@@ -315,9 +317,6 @@ enum L10n {
         .sectionRefresh: [
             .en: "Refresh", .ru: "Обновление", .uk: "Оновлення", .zh: "刷新"
         ],
-        .sectionData: [
-            .en: "Data", .ru: "Данные", .uk: "Дані", .zh: "数据"
-        ],
         .sectionWidgets: [
             .en: "Widgets", .ru: "Виджеты", .uk: "Віджети", .zh: "小组件"
         ],
@@ -413,15 +412,17 @@ enum L10n {
             .en: "Last refresh", .ru: "Последнее обновление",
             .uk: "Останнє оновлення", .zh: "上次刷新"
         ],
-        .demo: [
-            .en: "Demo data", .ru: "Демо-данные", .uk: "Демо-дані",
-            .zh: "演示数据"
+        .dsBalance: [
+            .en: "DeepSeek API Balance", .ru: "Баланс DeepSeek API",
+            .uk: "Баланс DeepSeek API", .zh: "DeepSeek API 余额"
         ],
-        .demoHelp: [
-            .en: "Show sample data in all widgets (no auth needed)",
-            .ru: "Показывать пример данных во всех виджетах (без авторизации)",
-            .uk: "Показувати приклад даних у всіх віджетах (без авторизації)",
-            .zh: "在所有小组件中显示示例数据（无需登录）"
+        .dsBalanceShort: [
+            .en: "DeepSeek Balance", .ru: "Баланс DeepSeek",
+            .uk: "Баланс DeepSeek", .zh: "DeepSeek 余额"
+        ],
+        .todayCost: [
+            .en: "Today's cost", .ru: "Расходы за сегодня",
+            .uk: "Витрати за сьогодні", .zh: "今日费用"
         ],
         .widgetsHelp: [
             .en: """
